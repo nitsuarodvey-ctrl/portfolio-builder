@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Alphi Portfolyo Oluşturucu</title>
+    
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#135bec",
+                        "editor-bg": "#1e232e",
+                        "editor-surface": "#2a3140",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .a4-page {
+            width: 100%;
+            max-width: 210mm;
+            min-height: 297mm; /* Uzadıkça sayfa büyüsün */
+            background: white;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .dark-scrollbar::-webkit-scrollbar { width: 6px; }
+        .dark-scrollbar::-webkit-scrollbar-track { background: #1e232e; }
+        .dark-scrollbar::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 10px; }
+        
+        input[type="file"]::file-selector-button {
+            background-color: #135bec;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        
+        /* Kategori Etiketi Stilleri */
+        .badge-kurumsal { background-color: #dbeafe; color: #1e40af; }
+        .badge-eticaret { background-color: #dcfce7; color: #166534; }
+        .badge-saas { background-color: #f3e8ff; color: #6b21a8; }
+        .badge-ozel { background-color: #ffedd5; color: #9a3412; }
+    </style>
+</head>
+<body class="bg-gray-100 dark:bg-[#101622] font-display h-screen flex flex-col overflow-hidden text-slate-800 dark:text-white">
+
+<header class="flex-none h-16 border-b border-gray-200 dark:border-[#2a3140] bg-white dark:bg-[#101622] z-20 flex items-center justify-between px-6 shadow-sm">
+    <div class="flex items-center gap-4">
+        <div class="flex items-center justify-center size-10 rounded-lg bg-primary/10 text-primary">
+            <span class="material-symbols-outlined">folder_special</span>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">Portfolyo Oluşturucu</h1>
+        <span class="hidden md:inline-flex px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-bold border border-blue-100">Gün 4 Projesi</span>
+    </div>
+    <div class="flex items-center gap-3">
+        <button onclick="downloadPDF()" class="flex items-center gap-2 px-6 py-2.5 rounded-lg bg-primary hover:bg-blue-700 transition-all text-white font-bold text-sm shadow-lg shadow-primary/30">
+            <span class="material-symbols-outlined">download</span>
+            <span>PDF İndir</span>
+        </button>
+    </div>
+</header>
+
+<div class="flex flex-1 overflow-hidden">
+    
+    <section class="flex-1 lg:max-w-[480px] bg-editor-bg flex flex-col h-full border-r border-slate-700 overflow-hidden relative z-10 shadow-2xl">
+        <div class="flex-1 overflow-y-auto dark-scrollbar p-6 space-y-8 pb-20">
+            
+            <div class="space-y-4">
+                <h3 class="text-slate-400 text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">account_circle</span> Profil & Header
+                </h3>
+                
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-slate-400 text-xs font-medium">Profil Fotoğrafı / Logo</label>
+                    <input type="file" accept="image/*" onchange="handleImageUpload(this)" class="w-full bg-editor-surface border border-slate-600 rounded-lg px-2 py-1.5 text-slate-300 text-sm focus:border-primary outline-none"/>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-slate-400 text-xs font-medium">Ad Soyad</label>
+                        <input id="input-name" oninput="updateProfile()" class="w-full bg-editor-surface border border-slate-600 rounded-lg px-3 py-2 text-white text-sm focus:border-primary outline-none" type="text" value='Alperen "Alphi" Dündar'/>
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-slate-400 text-xs font-medium">Unvan</label>
+                        <input id="input-title" oninput="updateProfile()" class="w-full bg-editor-surface border border-slate-600 rounded-lg px-3 py-2 text-white text-sm focus:border-primary outline-none" type="text" value="Web Designer & Developer"/>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-slate-400 text-xs font-medium">Hakkımda Yazısı</label>
+                    <textarea id="input-about" oninput="updateProfile()" rows="4" class="w-full bg-editor-surface border border-slate-600 rounded-lg px-3 py-2 text-white text-sm focus:border-primary outline-none resize-none">İzmir Karabağlar merkezli, modern web teknolojileri ve kullanıcı deneyimi üzerine çalışan bir geliştiriciyim. WordPress, React ve özel kod çözümleriyle işletmenize değer katacak projeler üretiyorum. Vaktim değerli, işim kaliteli.</textarea>
+                </div>
+            </div>
+
+            <div class="space-y-4 pt-4 border-t border-slate-700">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-slate-400 text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[16px]">grid_view</span> Projeler
+                    </h3>
+                    <button onclick="addProject()" class="text-primary text-xs font-bold hover:text-white bg-primary/10 hover:bg-primary px-3 py-1.5 rounded-md flex items-center gap-1 transition-colors">
+                        <span class="material-symbols-outlined text-[16px]">add</span> Ekle
+                    </button>
+                </div>
+                <div id="projects-editor-container" class="space-y-3">
+                    </div>
+            </div>
+
+            <div class="space-y-4 pt-4 border-t border-slate-700">
+                <h3 class="text-slate-400 text-xs font-bold uppercase tracking-wider">Footer Bilgileri</h3>
+                <input id="input-contact" oninput="updateProfile()" class="w-full bg-editor-surface border border-slate-600 rounded-lg px-3 py-2 text-white text-sm outline-none" type="text" value="alperendundar35@hotmail.com  •  +90 552 463 2377  •  İzmir, TR"/>
+            </div>
+            
+        </div>
+    </section>
+
+    <section class="flex-[1.5] bg-[#e5e7eb] dark:bg-[#0b0f17] flex justify-center items-start overflow-y-auto p-8 lg:p-12 relative">
+        <div id="pdf-content" class="a4-page p-[15mm] flex flex-col relative z-10 text-slate-800">
+            
+            <div class="flex items-center gap-6 mb-10 border-b-2 border-slate-100 pb-8">
+                <div id="preview-image-container" class="size-28 bg-slate-100 rounded-2xl overflow-hidden flex items-center justify-center border border-slate-200">
+                     <img id="preview-image" src="" class="w-full h-full object-cover hidden"/>
+                </div>
+                <div>
+                    <h1 id="preview-name" class="text-3xl font-black text-slate-900 tracking-tight leading-none mb-1">Alperen "Alphi" Dündar</h1>
+                    <p id="preview-title" class="text-lg font-medium text-primary">Web Designer & Developer</p>
+                    <div class="mt-3 flex gap-2">
+                         <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wider">HTML/CSS</span>
+                         <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wider">React</span>
+                         <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wider">WordPress</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-10">
+                <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Hakkımda</h2>
+                <p id="preview-about" class="text-sm text-slate-600 leading-relaxed font-medium">
+                    İzmir Karabağlar merkezli...
+                </p>
+            </div>
+
+            <div id="preview-projects-area" class="flex-1 space-y-8">
+                </div>
+
+            <div class="mt-12 pt-6 border-t border-slate-100 text-center">
+                <p id="preview-contact" class="text-xs font-bold text-slate-500 tracking-wide">
+                    alperendundar35@hotmail.com  •  +90 552 463 2377  •  İzmir, TR
+                </p>
+                <div class="mt-4 text-[10px] text-slate-300">Generated by Alphi Portfolio Tools</div>
+            </div>
+
+        </div>
+    </section>
+</div>
+
+<script>
+    // Varsayılan Projeler
+    let projects = [
+        { name: 'Sac Simülasyonu Merkezi', desc: 'Klinik tanıtım ve randevu sistemi.', link: 'sacsimulasyonumerkezi.com.tr', category: 'Kurumsal (LP)' },
+        { name: 'Snowtopia', desc: 'Kış sporları ekipmanları satış sitesi.', link: 'snowtopia.com.tr', category: 'E-ticaret' },
+        { name: 'Velox App', desc: 'React tabanlı proje yönetim aracı.', link: 'velox.app', category: 'SaaS' },
+        { name: 'Heraderma', desc: 'Estetik ve güzellik kliniği web sitesi.', link: 'heraderma.com', category: 'Kurumsal (LP)' }
+    ];
+
+    const categories = ['Kurumsal (LP)', 'E-ticaret', 'SaaS', 'Özel Kod'];
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderProjects();
+        updateProfile();
+    });
+
+    function handleImageUpload(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('preview-image').src = e.target.result;
+                document.getElementById('preview-image').classList.remove('hidden');
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function updateProfile() {
+        document.getElementById('preview-name').innerText = document.getElementById('input-name').value;
+        document.getElementById('preview-title').innerText = document.getElementById('input-title').value;
+        document.getElementById('preview-about').innerText = document.getElementById('input-about').value;
+        document.getElementById('preview-contact').innerText = document.getElementById('input-contact').value;
+    }
+
+    function renderProjects() {
+        const editorContainer = document.getElementById('projects-editor-container');
+        const previewArea = document.getElementById('preview-projects-area');
+        
+        // 1. Editörü Güncelle
+        editorContainer.innerHTML = '';
+        projects.forEach((proj, index) => {
+            const div = document.createElement('div');
+            div.className = 'bg-editor-surface p-3 rounded-lg border border-slate-600/50';
+            div.innerHTML = `
+                <div class="flex gap-2 mb-2">
+                    <input oninput="updateProject(${index}, 'name', this.value)" class="flex-1 bg-transparent border-b border-slate-600 text-white text-sm outline-none placeholder:text-slate-500" placeholder="Proje Adı" value="${proj.name}">
+                    <select onchange="updateProject(${index}, 'category', this.value)" class="bg-editor-bg text-xs text-white border-none rounded px-2 py-1 outline-none cursor-pointer">
+                        ${categories.map(c => `<option value="${c}" ${proj.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                    </select>
+                </div>
+                <input oninput="updateProject(${index}, 'desc', this.value)" class="w-full bg-transparent text-slate-400 text-xs outline-none mb-2" placeholder="Kısa açıklama..." value="${proj.desc}">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[14px] text-slate-500">link</span>
+                    <input oninput="updateProject(${index}, 'link', this.value)" class="flex-1 bg-transparent text-primary text-xs outline-none" placeholder="siteadresi.com" value="${proj.link}">
+                    <button onclick="removeProject(${index})" class="text-red-400 hover:text-red-500"><span class="material-symbols-outlined text-[16px]">delete</span></button>
+                </div>
+            `;
+            editorContainer.appendChild(div);
+        });
+
+        // 2. Önizlemeyi Güncelle (KATEGORİLEME MANTIĞI)
+        previewArea.innerHTML = '';
+        
+        // Mevcut kategorileri bul (sadece içinde proje olanlar)
+        const activeCategories = [...new Set(projects.map(p => p.category))];
+
+        activeCategories.forEach(cat => {
+            // Bu kategoriye ait projeleri filtrele
+            const catProjects = projects.filter(p => p.category === cat);
+            
+            // Kategori Başlığı
+            const catSection = document.createElement('div');
+            catSection.className = 'break-inside-avoid'; // PDF'de sayfa bölünmesini engellemeye çalışır
+            
+            let badgeClass = 'bg-slate-100 text-slate-600';
+            if(cat.includes('Kurumsal')) badgeClass = 'bg-blue-50 text-blue-700';
+            if(cat.includes('E-ticaret')) badgeClass = 'bg-green-50 text-green-700';
+            if(cat.includes('SaaS')) badgeClass = 'bg-purple-50 text-purple-700';
+            if(cat.includes('Özel')) badgeClass = 'bg-orange-50 text-orange-700';
+
+            catSection.innerHTML = `
+                <div class="flex items-center gap-3 mb-4 mt-6 border-b border-slate-100 pb-2">
+                    <h3 class="font-bold text-slate-800 text-lg">${cat}</h3>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider ${badgeClass}">${catProjects.length} Proje</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    ${catProjects.map(p => `
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+                            <h4 class="font-bold text-slate-800 mb-1">${p.name}</h4>
+                            <p class="text-xs text-slate-500 mb-3 line-clamp-2 h-8">${p.desc}</p>
+                            <a href="https://${p.link}" class="text-xs font-bold text-primary flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[14px]">language</span> ${p.link}
+                            </a>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            previewArea.appendChild(catSection);
+        });
+    }
+
+    function updateProject(index, key, value) {
+        projects[index][key] = value;
+        renderProjects(); // Yeniden render et ki gruplama güncellensin
+    }
+
+    function addProject() {
+        projects.push({ name: '', desc: '', link: '', category: 'Kurumsal (LP)' });
+        renderProjects();
+    }
+
+    function removeProject(index) {
+        projects.splice(index, 1);
+        renderProjects();
+    }
+
+    function downloadPDF() {
+        const element = document.getElementById('pdf-content');
+        const opt = {
+            margin: 0,
+            filename: 'Alphi-Portfolyo.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+</body>
+</html>
